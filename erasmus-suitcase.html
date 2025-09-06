@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+  <meta charset="UTF-8">
+  <title>Sakārto Erasmus-koferi</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0f4f8;
+      text-align: center;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 { color: #333; }
+    #items, #suitcase {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin: 20px auto;
+      flex-wrap: wrap;
+    }
+    .item {
+      width: 80px;
+      height: 80px;
+      border: 2px solid #999;
+      border-radius: 10px;
+      background: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+      font-size: 12px;
+      flex-direction: column;
+      padding: 5px;
+      transition: transform 0.3s;
+    }
+    .item img {
+      max-width: 40px;
+      max-height: 40px;
+      margin-bottom: 5px;
+    }
+    #suitcase {
+      width: 500px;
+      height: 300px;
+      border: 4px dashed transparent;
+      border-radius: 20px;
+      background: url('https://static.thenounproject.com/png/suitcase-icon-64348-512.png') no-repeat center/contain;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      position: relative;
+      padding: 20px;
+      transition: background 1s;
+    }
+    #suitcase.closed {
+      background: url('https://static.thenounproject.com/png/suitcase-icon-7429-512.png') no-repeat center/contain;
+    }
+    #checkBtn {
+      margin-top: 20px;
+      padding: 10px 20px;
+      font-size: 16px;
+      border: none;
+      background: #0073e6;
+      color: white;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    #message {
+      margin-top: 20px;
+      font-size: 18px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <h1>🎒 Sakārto Erasmus-koferi</h1>
+  <p>Velc tikai pareizās lietas koferī, pēc tam nospied “Pārbaudīt”.</p>
+
+  <div id="items">
+    <div class="item" draggable="true" data-correct="true">
+      <img src="https://img.icons8.com/ios-filled/50/passport.png" alt="Pase">Pase
+    </div>
+    <div class="item" draggable="true" data-correct="true">
+      <img src="https://img.icons8.com/ios-filled/50/ticket.png" alt="Biļetes">Biļetes
+    </div>
+    <div class="item" draggable="true" data-correct="true">
+      <img src="https://img.icons8.com/?size=100&id=yG7wuJqMj3ie&format=png&color=000000" alt="Lādētājs">Lādētājs
+    </div>
+    <div class="item" draggable="true" data-correct="true">
+      <img src="https://img.icons8.com/ios-filled/50/flag.png" alt="Karogs">Karogs
+    </div>
+    <div class="item" draggable="true" data-correct="true">
+      <img src="https://img.icons8.com/ios-filled/50/id-verified.png" alt="Erasmus karte">Erasmus karte
+    </div>
+    <div class="item" draggable="true" data-correct="false">
+      <img src="https://img.icons8.com/ios-filled/50/frying-pan.png" alt="Panna">Panna
+    </div>
+    <div class="item" draggable="true" data-correct="false">
+      <img src="https://img.icons8.com/ios-filled/50/tv.png" alt="Televizors">Televizors
+    </div>
+    <div class="item" draggable="true" data-correct="false">
+      <img src="https://img.icons8.com/ios-filled/50/vacuum-cleaner.png" alt="Putekļsūcējs">Putekļsūcējs
+    </div>
+  </div>
+
+  <div id="suitcase"></div>
+  <button id="checkBtn">Pārbaudīt</button>
+  <div id="message"></div>
+
+  <audio id="lockSound" src="https://www.soundjay.com/mechanical/sounds/lock-1.mp3"></audio>
+  <audio id="cheerSound" src="https://www.soundjay.com/human/sounds/applause-8.mp3"></audio>
+
+  <script>
+    const items = document.querySelectorAll('.item');
+    const suitcase = document.getElementById('suitcase');
+    const lockSound = document.getElementById('lockSound');
+    const cheerSound = document.getElementById('cheerSound');
+    let draggedItem = null;
+
+    items.forEach(item => {
+      item.addEventListener('dragstart', () => {
+        draggedItem = item;
+        setTimeout(() => item.style.display = 'none', 0);
+      });
+      item.addEventListener('dragend', () => {
+        draggedItem = null;
+        setTimeout(() => item.style.display = 'flex', 0);
+      });
+    });
+
+    suitcase.addEventListener('dragover', e => e.preventDefault());
+    suitcase.addEventListener('drop', () => {
+      if (draggedItem) {
+        suitcase.appendChild(draggedItem);
+      }
+    });
+
+    document.getElementById('checkBtn').addEventListener('click', () => {
+      const itemsInSuitcase = suitcase.querySelectorAll('.item');
+      let correct = true;
+      let correctCount = 0;
+
+      itemsInSuitcase.forEach(i => {
+        if (i.dataset.correct === 'false') correct = false;
+        else correctCount++;
+      });
+
+      if (correct && correctCount === 5) {
+        suitcase.classList.add('closed');
+        lockSound.play();
+        setTimeout(() => cheerSound.play(), 800);
+        document.getElementById('message').textContent = '✅ Koferis sakārtots un aizvērts! Tu esi gatavs Erasmus piedzīvojumam!';
+        document.getElementById('message').style.color = 'green';
+      } else {
+        suitcase.classList.remove('closed');
+        document.getElementById('message').textContent = '❌ Kaut kas nav pareizi... Mēģini vēlreiz!';
+        document.getElementById('message').style.color = 'red';
+      }
+    });
+  </script>
+</body>
+</html>
